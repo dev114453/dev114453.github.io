@@ -1,4 +1,4 @@
-/* Practice test engine v2 (CDL, citizenship, captain, GMDSS, Canada). Runs fully in the browser; nothing is sent anywhere. */
+/* Practice test engine v2 (CDL, citizenship, captain, GMDSS, Canada). Runs fully in the browser. */
 (function () {
   const cfg = window.QUIZ; const $ = (s, r = document) => r.querySelector(s);
   const app = $('#app'); if (!app || !cfg) return;
@@ -58,6 +58,12 @@
   const shuffle = a => { for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
   const AB = 'ABCD';
   const pay = cfg.pay || null;
+  // Ad measurement, CDL pages only: the Google Ads tag loads only for visitors who arrived from one of our Google ads, so a paid unlock can be matched to the ad.
+  const ADS = cfg.id === 'cdl' && pay && !navigator.globalPrivacyControl ? { id: 'AW-18519132098', buy: 'AW-18519132098/PuOQCO_o18AdEMKPzv5E' } : null;
+  let adOn = false;
+  if (ADS) { try { if (/[?&](gclid|gbraid|wbraid)=/.test(location.search)) localStorage.setItem('from-ad', '1'); adOn = localStorage.getItem('from-ad') === '1'; } catch (e) {} }
+  if (adOn) { window.dataLayer = window.dataLayer || []; window.gtag = window.gtag || function () { window.dataLayer.push(arguments); }; window.gtag('js', new Date()); window.gtag('config', ADS.id); const g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtag/js?id=' + ADS.id; document.head.appendChild(g); }
+  const sold = k => { if (!adOn) return; try { window.gtag('event', 'conversion', { send_to: ADS.buy, value: parseFloat(String(pay.price).replace(/[^0-9.]/g, '')) || 0, currency: 'USD', transaction_id: k || '' }); } catch (e) {} };
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   const unlocked = () => !!pay && store.get('unlock-' + pay.sku) === '1';
   const usedKey = p => 'used-' + cfg.id + '-' + p.id;
@@ -73,7 +79,7 @@
       if (Date.now() > until) { clearInterval(poll); poll = null; return; }
       if (document.hidden) return;
       fetch(pay.api + '/status?t=' + token() + '&sku=' + pay.sku).then(r => r.json()).then(d => {
-        if (!d.unlocked) return; clearInterval(poll); poll = null; grant(d.key);
+        if (!d.unlocked) return; clearInterval(poll); poll = null; grant(d.key); sold(d.key);
         const inTest = !!app.querySelector('.opts'); if (!inTest) menu();
         const ok = document.createElement('div'); ok.className = 'result pass'; ok.innerHTML = `<p style="margin:0"><b>${L.paid}</b></p>`; app.prepend(ok);
       }).catch(() => {});
