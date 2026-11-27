@@ -26,7 +26,31 @@
       wallP: p => `Unbegrenzt viele Tests und alle Themen für einmalig ${p}. Kein Abo.`, buy: p => `Für ${p} freischalten`, have: 'Schon bezahlt? Hier freischalten',
       keyPh: 'E-Mail-Adresse vom Kauf (oder Lizenzschlüssel)', verify: 'Freischalten', bad: 'Dazu wurde kein Kauf gefunden. Prüfen Sie die Schreibweise oder fügen Sie den Lizenzschlüssel aus der Kaufbestätigung ein.',
       waiting: 'Wir warten auf Ihre Zahlung. Diese Seite wird danach automatisch freigeschaltet.', paid: 'Zahlung erhalten. Die Vollversion ist auf diesem Gerät freigeschaltet. Vielen Dank!', neterr: 'Der Schlüssel konnte nicht geprüft werden. Bitte prüfen Sie Ihre Verbindung.',
-      done: 'Freigeschaltet. Vielen Dank!', tomorrow: 'Morgen ist wieder ein Test kostenlos.', freeNote: 'Kostenlos: ein kompletter Test pro Tag und das erste Thema.', fullT: 'Vollversion freischalten' }
+      done: 'Freigeschaltet. Vielen Dank!', tomorrow: 'Morgen ist wieder ein Test kostenlos.', freeNote: 'Kostenlos: ein kompletter Test pro Tag und das erste Thema.', fullT: 'Vollversion freischalten' },
+    tr: { qof: (a, b) => `Soru ${a} / ${b}`, score: (r, w) => `${r} doğru · ${w} yanlış`, why: 'Açıklama:', back: 'Geri', next: 'İleri', finish: 'Bitir',
+      passmark: (p, n) => `Geçmek için ${n} sorudan ${p} doğru gerekir.`, pass: 'Geçtiniz', fail: 'Henüz olmadı', of: '/',
+      passed: 'Bu sonuçla testi geçerdiniz. %90 ve üzerini rahatça alana kadar çalışmaya devam edin.',
+      failed: p => `Geçmek için ${p} doğru cevap gerekir. Aşağıdaki sorulara bakın ve tekrar deneyin.`, topicDone: 'Konu tamamlandı.',
+      best: b => ` Bu cihazdaki en iyi sonucunuz: %${b}.`, again: 'Yeni test', review: 'Yanlış cevaplar', correct: 'Doğru:', yours: 'Sizin cevabınız:', none: 'Cevaplanmadı',
+      start: 'Testi başlat', topic: 'Ya da tek bir konu çalışın', desc: (n, p) => `${n} soru, geçmek için ${p} doğru.`, tr: 'Türkçeyi göster', trOff: 'Türkçeyi gizle',
+      err: 'Sorular yüklenemedi. Lütfen sayfayı yenileyin.', fig: 'Soruya ait resim', menu: 'Tüm testler',
+      wallT: t => `Bugünkü ücretsiz test kullanıldı: ${t}`, wallTopic: 'Bu konu tam sürüme dahildir', wallAll: 'Tam sürümün kilidini aç',
+      wallP: p => `Sınırsız test ve tüm konular, tek seferlik ${p}. Abonelik yok.`, buy: p => `${p} karşılığında aç`, have: 'Ödeme yaptınız mı? Buradan açın',
+      keyPh: 'Ödemede kullandığınız e-posta (veya lisans anahtarı)', verify: 'Kilidi aç', bad: 'Bu bilgiyle bir satın alma bulunamadı. Yazımı kontrol edin veya makbuz e-postasındaki lisans anahtarını yapıştırın.',
+      waiting: 'Ödemeniz bekleniyor. Tamamlandığında bu sayfa kendiliğinden açılır.', paid: 'Ödeme alındı. Tam sürüm bu cihazda açıldı. Teşekkürler!', neterr: 'Kontrol edilemedi. Bağlantınızı kontrol edip tekrar deneyin.',
+      done: 'Kilit açıldı. Teşekkürler!', tomorrow: 'Ücretsiz testiniz yarın yenilenir.', freeNote: 'Ücretsiz: günde bir tam test ve her testin ilk konusu.', fullT: 'Tam sürümü alın' },
+    ar: { qof: (a, b) => `السؤال ${a} من ${b}`, score: (r, w) => `${r} صحيحة · ${w} خاطئة`, why: 'الشرح:', back: 'السابق', next: 'التالي', finish: 'إنهاء',
+      passmark: (p, n) => `للنجاح تحتاج إلى ${p} إجابة صحيحة من ${n}.`, pass: 'ناجح', fail: 'لم تنجح بعد', of: 'من',
+      passed: 'بهذه النتيجة كنت ستنجح في الاختبار. واصل التدرّب حتى تتجاوز 90٪ بثبات.',
+      failed: p => `تحتاج إلى ${p} إجابة صحيحة للنجاح. راجع الأسئلة أدناه وحاول مرة أخرى.`, topicDone: 'انتهى تدريب الموضوع.',
+      best: b => ` أفضل نتيجة لك على هذا الجهاز: ${b}٪.`, again: 'اختبار جديد', review: 'الإجابات الخاطئة', correct: 'الصحيح:', yours: 'إجابتك:', none: 'لم تتم الإجابة',
+      start: 'ابدأ الاختبار', topic: 'أو تدرّب على موضوع واحد', desc: (n, p) => `${n} سؤالًا، وللنجاح ${p} إجابة صحيحة.`, tr: 'إظهار العربية', trOff: 'إخفاء العربية',
+      err: 'تعذّر تحميل الأسئلة. يرجى إعادة تحميل الصفحة.', fig: 'صورة السؤال', menu: 'كل الاختبارات',
+      wallT: t => `لقد استخدمت الاختبار المجاني لليوم: ${t}`, wallTopic: 'هذا الموضوع ضمن النسخة الكاملة', wallAll: 'افتح النسخة الكاملة',
+      wallP: p => `اختبارات غير محدودة وجميع المواضيع مقابل ${p} تُدفع مرة واحدة. بدون اشتراك.`, buy: p => `افتح مقابل ${p}`, have: 'دفعت بالفعل؟ افتح من هنا',
+      keyPh: 'البريد الإلكتروني الذي دفعت به (أو مفتاح الترخيص)', verify: 'فتح', bad: 'لم نعثر على عملية شراء بهذه البيانات. تحقق من الكتابة أو الصق مفتاح الترخيص من رسالة الإيصال.',
+      waiting: 'بانتظار إتمام الدفع. ستُفتح هذه الصفحة تلقائيًا عند اكتماله.', paid: 'تم استلام الدفع. النسخة الكاملة مفتوحة على هذا الجهاز. شكرًا لك!', neterr: 'تعذّر التحقق. تأكد من اتصالك وحاول مرة أخرى.',
+      done: 'تم الفتح. شكرًا لك!', tomorrow: 'اختبارك المجاني يتجدد غدًا.', freeNote: 'مجانًا: اختبار كامل واحد يوميًا والموضوع الأول من كل اختبار.', fullT: 'احصل على النسخة الكاملة' }
   }[cfg.lang || 'en'];
   let pool = null, qs = [], i = 0, answers = [], mode = 'exam', part = null, showTr = !!cfg.tr;
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -104,10 +128,10 @@
     const tr = showTr && q.qe;
     app.innerHTML = `<div class="bar"><span>${L.qof(i + 1, qs.length)}</span><span>${L.score(right, done - right)}</span></div>
       <div class="prog"><i style="width:${(done / qs.length) * 100}%"></i></div>
-      <h3 class="q">${esc(q.q)}</h3>${tr ? `<p class="tr">${esc(q.qe)}</p>` : ''}
+      <h3 class="q" dir="auto">${esc(q.q)}</h3>${tr ? `<p class="tr" dir="auto">${esc(q.qe)}</p>` : ''}
       ${q.img ? `<img class="fig" src="${cfg.imgBase}${esc(q.img)}" alt="${L.fig}" loading="lazy">${q.cr ? `<p class="small">${esc(q.cr)}</p>` : ''}` : ''}
-      <ol class="opts">${q.a.map((t, k) => `<li><button data-k="${k}" class="${a < 0 ? '' : k === q.c ? 'ok' : k === a ? 'bad' : 'dim'}" ${a >= 0 ? 'disabled' : ''}><b>${AB[k]}</b> ${esc(t)}${tr && q.ae ? `<span class="tr"> · ${esc(q.ae[k])}</span>` : ''}</button></li>`).join('')}</ol>
-      ${a >= 0 && q.x ? `<p class="exp"><b>${L.why}</b> ${esc(q.x)}${tr && q.xe ? `<span class="tr"><br>${esc(q.xe)}</span>` : ''}</p>` : ''}
+      <ol class="opts">${q.a.map((t, k) => `<li dir="ltr"><button dir="auto" data-k="${k}" class="${a < 0 ? '' : k === q.c ? 'ok' : k === a ? 'bad' : 'dim'}" ${a >= 0 ? 'disabled' : ''}><b>${AB[k]}</b> ${esc(t)}${tr && q.ae ? `<span class="tr"> · ${esc(q.ae[k])}</span>` : ''}</button></li>`).join('')}</ol>
+      ${a >= 0 && q.x ? `<p class="exp" dir="ltr"><b>${L.why}</b> ${esc(q.x)}${tr && q.xe ? `<span class="tr"><br>${esc(q.xe)}</span>` : ''}</p>` : ''}
       <div class="nav"><button class="sec" id="prev" ${i ? '' : 'disabled'}>${L.back}</button>
       ${q.qe ? `<button class="sec" id="trb">${showTr ? L.trOff : L.tr}</button>` : ''}
       ${i < qs.length - 1 ? `<button id="next" ${a < 0 ? 'class="sec"' : ''}>${L.next}</button>` : `<button id="finish">${L.finish}</button>`}</div>
