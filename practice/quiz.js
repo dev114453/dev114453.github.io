@@ -11,8 +11,9 @@
       start: 'Start practice test', topic: 'Or practise one topic', desc: (n, p) => `${n} questions, ${p} correct to pass.`, tr: 'Show English', trOff: 'Hide English',
       err: 'Could not load the questions. Please reload the page.', fig: 'Picture for this question', menu: 'All tests',
       wallT: t => `You have used today's free test: ${t}`, wallTopic: 'This topic is part of the full version', wallAll: 'Unlock the full version',
-      wallP: p => `Unlimited practice tests and every topic for a one-time ${p}. No subscription.`, buy: p => `Unlock for ${p}`, have: 'I already have a key',
-      keyPh: 'Licence key from your email', verify: 'Unlock', bad: 'That key was not found. Check it and try again.', neterr: 'Could not check the key. Check your connection and try again.',
+      wallP: p => `Unlimited practice tests and every topic for a one-time ${p}. No subscription.`, buy: p => `Unlock for ${p}`, have: 'Already paid? Unlock here',
+      keyPh: 'Email you paid with (or licence key)', verify: 'Unlock', bad: 'We could not find a purchase for that. Check the spelling, or paste the licence key from your receipt email.',
+      waiting: 'Waiting for your payment. This page unlocks by itself when it is done.', paid: 'Payment received. The full version is unlocked on this device. Thank you!', neterr: 'Could not check the key. Check your connection and try again.',
       done: 'Unlocked. Thank you!', tomorrow: 'Your free test comes back tomorrow.', freeNote: 'Free: one full test per day and the first topic of each test.', fullT: 'Get the full version' },
     de: { qof: (a, b) => `Frage ${a} von ${b}`, score: (r, w) => `${r} richtig · ${w} falsch`, why: 'Erklärung:', back: 'Zurück', next: 'Weiter', finish: 'Auswerten',
       passmark: (p, n) => `Bestanden ab ${p} von ${n} richtigen Antworten.`, pass: 'Bestanden', fail: 'Noch nicht bestanden', of: 'von',
@@ -22,8 +23,9 @@
       start: 'Test starten', topic: 'Oder ein Thema üben', desc: (n, p) => `${n} Fragen, bestanden ab ${p} richtigen Antworten.`, tr: 'Englisch anzeigen', trOff: 'Englisch ausblenden',
       err: 'Die Fragen konnten nicht geladen werden. Bitte laden Sie die Seite neu.', fig: 'Bild zur Frage', menu: 'Alle Tests',
       wallT: t => `Der kostenlose Test für heute ist verbraucht: ${t}`, wallTopic: 'Dieses Thema gehört zur Vollversion', wallAll: 'Vollversion freischalten',
-      wallP: p => `Unbegrenzt viele Tests und alle Themen für einmalig ${p}. Kein Abo.`, buy: p => `Für ${p} freischalten`, have: 'Ich habe schon einen Schlüssel',
-      keyPh: 'Lizenzschlüssel aus Ihrer E-Mail', verify: 'Freischalten', bad: 'Dieser Schlüssel wurde nicht gefunden. Bitte prüfen Sie die Eingabe.', neterr: 'Der Schlüssel konnte nicht geprüft werden. Bitte prüfen Sie Ihre Verbindung.',
+      wallP: p => `Unbegrenzt viele Tests und alle Themen für einmalig ${p}. Kein Abo.`, buy: p => `Für ${p} freischalten`, have: 'Schon bezahlt? Hier freischalten',
+      keyPh: 'E-Mail-Adresse vom Kauf (oder Lizenzschlüssel)', verify: 'Freischalten', bad: 'Dazu wurde kein Kauf gefunden. Prüfen Sie die Schreibweise oder fügen Sie den Lizenzschlüssel aus der Kaufbestätigung ein.',
+      waiting: 'Wir warten auf Ihre Zahlung. Diese Seite wird danach automatisch freigeschaltet.', paid: 'Zahlung erhalten. Die Vollversion ist auf diesem Gerät freigeschaltet. Vielen Dank!', neterr: 'Der Schlüssel konnte nicht geprüft werden. Bitte prüfen Sie Ihre Verbindung.',
       done: 'Freigeschaltet. Vielen Dank!', tomorrow: 'Morgen ist wieder ein Test kostenlos.', freeNote: 'Kostenlos: ein kompletter Test pro Tag und das erste Thema.', fullT: 'Vollversion freischalten' }
   }[cfg.lang || 'en'];
   let pool = null, qs = [], i = 0, answers = [], mode = 'exam', part = null, showTr = !!cfg.tr;
@@ -35,22 +37,45 @@
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   const unlocked = () => !!pay && store.get('unlock-' + pay.sku) === '1';
   const usedKey = p => 'used-' + cfg.id + '-' + p.id;
-  const buyLink = () => `<a class="btn" href="${pay.url}" target="_blank" rel="noopener">${L.buy(pay.price)}</a>`;
+  const token = () => { let t = store.get('buy-token'); if (!t) { const a = new Uint8Array(16); crypto.getRandomValues(a); t = [...a].map(b => b.toString(16).padStart(2, '0')).join(''); store.set('buy-token', t); } return t; };
+  const buyLink = () => `<a class="btn buygo" href="${pay.url}?t=${token()}" target="_blank" rel="noopener">${L.buy(pay.price)}</a>`;
+  const grant = k => { store.set('unlock-' + pay.sku, '1'); if (k) store.set('key-' + pay.sku, k); store.set('pending-' + pay.sku, ''); };
+  let poll = null;
+  function watch(note) {            // after the buyer opens the checkout: ask the unlock service until the sale shows up
+    if (!pay || !pay.api || unlocked() || poll) return;
+    const until = +(store.get('pending-' + pay.sku) || 0); if (Date.now() > until) return;
+    if (note) { const w = document.createElement('p'); w.className = 'small wait'; w.textContent = L.waiting; const c = app.querySelector('.buy, .wall'); c && !c.querySelector('.wait') && c.appendChild(w); }
+    poll = setInterval(() => {
+      if (Date.now() > until) { clearInterval(poll); poll = null; return; }
+      if (document.hidden) return;
+      fetch(pay.api + '/status?t=' + token() + '&sku=' + pay.sku).then(r => r.json()).then(d => {
+        if (!d.unlocked) return; clearInterval(poll); poll = null; grant(d.key);
+        const inTest = !!app.querySelector('.opts'); if (!inTest) menu();
+        const ok = document.createElement('div'); ok.className = 'result pass'; ok.innerHTML = `<p style="margin:0"><b>${L.paid}</b></p>`; app.prepend(ok);
+      }).catch(() => {});
+    }, 4000);
+  }
+  app.addEventListener('click', e => { if (e.target.closest && e.target.closest('a.buygo')) { store.set('pending-' + pay.sku, String(Date.now() + 2 * 3600 * 1000)); setTimeout(() => watch(true), 300); } });
 
   function wall(p, kind) {
     app.innerHTML = `<div class="card wall"><h3>${kind === 'topic' ? L.wallTopic : kind === 'all' ? L.wallAll : L.wallT(esc(p.title))}</h3>
-      ${pay ? `<p>${L.wallP(pay.price)}</p><p>${buyLink()}</p><details><summary>${L.have}</summary><p><input id="key" placeholder="${L.keyPh}" autocomplete="off"> <button id="vk">${L.verify}</button></p><p id="km" class="small"></p></details>` : ''}
+      ${pay ? `<p>${L.wallP(pay.price)}</p><p>${buyLink()}</p><details><summary>${L.have}</summary><p><input id="key" placeholder="${L.keyPh}" autocomplete="email" autocapitalize="off" spellcheck="false"> <button id="vk">${L.verify}</button></p><p id="km" class="small"></p></details>` : ''}
       ${kind === 'day' ? `<p class="small">${L.tomorrow}</p>` : ''}</div><div class="cta">${cfg.cta}</div><div class="nav"><button class="sec" id="menu">${L.menu}</button></div>`;
     $('#menu', app).onclick = menu;
     if (pay) $('#vk', app).onclick = () => {
       const k = $('#key', app).value.trim(), m = $('#km', app); if (!k) return; m.textContent = '…';
+      const done = key => { grant(key); m.textContent = L.done; setTimeout(menu, 900); };
+      if (k.includes('@') && pay.api) {
+        fetch(pay.api + '/restore', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: k, sku: pay.sku }) })
+          .then(r => r.json()).then(d => { d.unlocked ? done(d.key) : (m.textContent = L.bad); }).catch(() => { m.textContent = L.neterr; });
+        return;
+      }
       fetch('https://api.gumroad.com/v2/licenses/verify', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: 'product_id=' + encodeURIComponent(pay.product_id) + '&license_key=' + encodeURIComponent(k) + '&increment_uses_count=false' })
-        .then(r => r.json()).then(d => {
-          if (d.success && d.purchase && !d.purchase.refunded && !d.purchase.chargebacked) { store.set('unlock-' + pay.sku, '1'); store.set('key-' + pay.sku, k); m.textContent = L.done; setTimeout(menu, 900); }
-          else m.textContent = L.bad;
-        }).catch(() => { m.textContent = L.neterr; });
+        .then(r => r.json()).then(d => { (d.success && d.purchase && !d.purchase.refunded && !d.purchase.chargebacked) ? done(k) : (m.textContent = L.bad); })
+        .catch(() => { m.textContent = L.neterr; });
     };
+    watch(true);
     window.scrollTo({ top: app.offsetTop - 12 });
   }
 
@@ -117,6 +142,7 @@
       ${tops.length ? `<details><summary>${L.topic}</summary><ul class="topics">${tops.map((s, k) => `<li><a href="#" data-part="${p.id}" data-topic="${s.id}">${k > 0 && !unlocked() ? '🔒 ' : ''}${esc(s.title)}</a></li>`).join('')}</ul></details>` : ''}</div>`;
     }).join('') + (unlocked() ? '' : `<p class="small">${L.freeNote}${pay ? ` <a href="#" id="ul">${L.wallAll}</a>` : ''}</p>`);
     ['#ul', '#ul2'].forEach(id => { $(id, app) && ($(id, app).onclick = e => { e.preventDefault(); wall(cfg.parts[0], 'all'); }); });
+    watch(true);
     app.querySelectorAll('[data-start]').forEach(b => b.onclick = () => start(b.dataset.start));
     app.querySelectorAll('[data-topic]').forEach(a => a.onclick = e => { e.preventDefault(); start(a.dataset.part, a.dataset.topic); });
   }
