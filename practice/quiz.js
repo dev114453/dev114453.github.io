@@ -63,7 +63,8 @@
   let adOn = false;
   if (ADS) { try { if (/[?&](gclid|gbraid|wbraid)=/.test(location.search)) localStorage.setItem('from-ad', '1'); adOn = localStorage.getItem('from-ad') === '1'; } catch (e) {} }
   if (adOn) { window.dataLayer = window.dataLayer || []; window.gtag = window.gtag || function () { window.dataLayer.push(arguments); }; window.gtag('js', new Date()); window.gtag('config', ADS.id); const g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtag/js?id=' + ADS.id; document.head.appendChild(g); }
-  const sold = k => { if (!adOn) return; try { window.gtag('event', 'conversion', { send_to: ADS.buy, value: parseFloat(String(pay.price).replace(/[^0-9.]/g, '')) || 0, currency: 'USD', transaction_id: k || '' }); } catch (e) {} };
+  const T = (n, d) => { try { window.s21 && window.s21(n, d || {}); } catch (e) {} };
+  const sold = k => { T('purchase', { sku: pay && pay.sku }); if (!adOn) return; try { window.gtag('event', 'conversion', { send_to: ADS.buy, value: parseFloat(String(pay.price).replace(/[^0-9.]/g, '')) || 0, currency: 'USD', transaction_id: k || '' }); } catch (e) {} };
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   const unlocked = () => !!pay && store.get('unlock-' + pay.sku) === '1';
   const usedKey = p => 'used-' + cfg.id + '-' + p.id;
@@ -88,6 +89,7 @@
   app.addEventListener('click', e => { if (e.target.closest && e.target.closest('a.buygo')) { store.set('pending-' + pay.sku, String(Date.now() + 2 * 3600 * 1000)); setTimeout(() => watch(true), 300); } });
 
   function wall(p, kind) {
+    T('wall_view', { exam: cfg.id, kind: kind });
     app.innerHTML = `<div class="card wall"><h3>${kind === 'topic' ? L.wallTopic : kind === 'all' ? L.wallAll : L.wallT(esc(p.title))}</h3>
       ${pay ? `<p>${L.wallP(pay.price)}</p><p>${buyLink()}</p><details><summary>${L.have}</summary><p><input id="key" placeholder="${L.keyPh}" autocomplete="email" autocapitalize="off" spellcheck="false"> <button id="vk">${L.verify}</button></p><p id="km" class="small"></p></details>` : ''}
       ${kind === 'day' ? `<p class="small">${L.tomorrow}</p>` : ''}</div><div class="cta">${cfg.cta}</div><div class="nav"><button class="sec" id="menu">${L.menu}</button></div>`;
@@ -120,11 +122,11 @@
   }
   function start(pid, topic) {
     const want = cfg.parts.find(p => p.id === pid);
-    if (!unlocked()) {
+    if (pay && !unlocked()) {
       if (!topic && store.get(usedKey(want)) === today()) return wall(want, 'day');
       if (topic && (want.topics || []).indexOf(topic) > 0) return wall(want, 'topic');
     }
-    part = want; mode = topic ? 'topic' : 'exam';
+    part = want; mode = topic ? 'topic' : 'exam'; T('quiz_start', { exam: cfg.id, part: want.id, mode: mode });
     qs = topic ? shuffle(pool.questions.filter(q => q.s === topic)) : draw(part);
     i = 0; answers = new Array(qs.length).fill(-1); render(); window.scrollTo({ top: app.offsetTop - 12 });
   }
@@ -153,6 +155,7 @@
     const need = mode === 'exam' && n === part.n ? part.pass : Math.ceil(n * part.pass / part.n), pass = right >= need;
     const key = 'best-' + cfg.id + '-' + part.id; const best = Math.max(+(store.get(key) || 0), mode === 'exam' ? pct : 0);
     if (mode === 'exam') store.set(key, best);
+    T('quiz_complete', { exam: cfg.id, part: part.id, mode: mode, score: pct, pass: pass });
     const wrong = qs.map((q, k) => ({ q, a: answers[k] })).filter(x => x.a !== x.q.c);
     app.innerHTML = `<div class="result ${pass ? 'pass' : 'fail'}"><h3>${pass ? L.pass : L.fail}: ${right} ${L.of} ${n} (${pct}%)</h3>
       <p>${mode === 'exam' ? (pass ? L.passed : L.failed(need)) : L.topicDone}${best && mode === 'exam' ? L.best(best) : ''}</p></div>
@@ -170,7 +173,7 @@
       const tops = (p.topics || []).map(id => pool.sections.find(s => s.id === id)).filter(Boolean);
       return `<div class="card"><h3>${esc(p.title)}</h3><p>${L.desc(p.n, p.pass)}${p.note ? ' ' + esc(p.note) : ''}</p><button data-start="${p.id}">${L.start}</button>
       ${tops.length ? `<details><summary>${L.topic}</summary><ul class="topics">${tops.map((s, k) => `<li><a href="#" data-part="${p.id}" data-topic="${s.id}">${k > 0 && !unlocked() ? '🔒 ' : ''}${esc(s.title)}</a></li>`).join('')}</ul></details>` : ''}</div>`;
-    }).join('') + (unlocked() ? '' : `<p class="small">${L.freeNote}${pay ? ` <a href="#" id="ul">${L.wallAll}</a>` : ''}</p>`);
+    }).join('') + (unlocked() || !pay ? '' : `<p class="small">${L.freeNote}${pay ? ` <a href="#" id="ul">${L.wallAll}</a>` : ''}</p>`);
     ['#ul', '#ul2'].forEach(id => { $(id, app) && ($(id, app).onclick = e => { e.preventDefault(); wall(cfg.parts[0], 'all'); }); });
     watch(true);
     app.querySelectorAll('[data-start]').forEach(b => b.onclick = () => start(b.dataset.start));
