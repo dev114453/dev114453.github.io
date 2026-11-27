@@ -13,7 +13,7 @@
       wallT: t => `You have used today's free test: ${t}`, wallTopic: 'This topic is part of the full version', wallAll: 'Unlock the full version',
       wallP: p => `Unlimited practice tests and every topic for a one-time ${p}. No subscription.`, buy: p => `Unlock for ${p}`, have: 'I already have a key',
       keyPh: 'Licence key from your email', verify: 'Unlock', bad: 'That key was not found. Check it and try again.', neterr: 'Could not check the key. Check your connection and try again.',
-      done: 'Unlocked. Thank you!', tomorrow: 'Your free test comes back tomorrow.', freeNote: 'Free: one full test per day and the first topic of each test.' },
+      done: 'Unlocked. Thank you!', tomorrow: 'Your free test comes back tomorrow.', freeNote: 'Free: one full test per day and the first topic of each test.', fullT: 'Get the full version' },
     de: { qof: (a, b) => `Frage ${a} von ${b}`, score: (r, w) => `${r} richtig · ${w} falsch`, why: 'Erklärung:', back: 'Zurück', next: 'Weiter', finish: 'Auswerten',
       passmark: (p, n) => `Bestanden ab ${p} von ${n} richtigen Antworten.`, pass: 'Bestanden', fail: 'Noch nicht bestanden', of: 'von',
       passed: 'Mit diesem Ergebnis hätten Sie den Test bestanden. Üben Sie weiter, bis Sie sicher über 90 % liegen.',
@@ -24,7 +24,7 @@
       wallT: t => `Der kostenlose Test für heute ist verbraucht: ${t}`, wallTopic: 'Dieses Thema gehört zur Vollversion', wallAll: 'Vollversion freischalten',
       wallP: p => `Unbegrenzt viele Tests und alle Themen für einmalig ${p}. Kein Abo.`, buy: p => `Für ${p} freischalten`, have: 'Ich habe schon einen Schlüssel',
       keyPh: 'Lizenzschlüssel aus Ihrer E-Mail', verify: 'Freischalten', bad: 'Dieser Schlüssel wurde nicht gefunden. Bitte prüfen Sie die Eingabe.', neterr: 'Der Schlüssel konnte nicht geprüft werden. Bitte prüfen Sie Ihre Verbindung.',
-      done: 'Freigeschaltet. Vielen Dank!', tomorrow: 'Morgen ist wieder ein Test kostenlos.', freeNote: 'Kostenlos: ein kompletter Test pro Tag und das erste Thema.' }
+      done: 'Freigeschaltet. Vielen Dank!', tomorrow: 'Morgen ist wieder ein Test kostenlos.', freeNote: 'Kostenlos: ein kompletter Test pro Tag und das erste Thema.', fullT: 'Vollversion freischalten' }
   }[cfg.lang || 'en'];
   let pool = null, qs = [], i = 0, answers = [], mode = 'exam', part = null, showTr = !!cfg.tr;
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -110,12 +110,13 @@
     window.scrollTo({ top: app.offsetTop - 12 });
   }
   function menu() {
-    app.innerHTML = cfg.parts.map(p => {
+    const top = pay && !unlocked() ? `<div class="card buy"><h3>${L.fullT}</h3><p>${L.wallP(pay.price)}</p><p style="margin:0">${buyLink()} &nbsp; <a href="#" id="ul2">${L.have}</a></p></div>` : '';
+    app.innerHTML = top + cfg.parts.map(p => {
       const tops = (p.topics || []).map(id => pool.sections.find(s => s.id === id)).filter(Boolean);
       return `<div class="card"><h3>${esc(p.title)}</h3><p>${L.desc(p.n, p.pass)}${p.note ? ' ' + esc(p.note) : ''}</p><button data-start="${p.id}">${L.start}</button>
       ${tops.length ? `<details><summary>${L.topic}</summary><ul class="topics">${tops.map((s, k) => `<li><a href="#" data-part="${p.id}" data-topic="${s.id}">${k > 0 && !unlocked() ? '🔒 ' : ''}${esc(s.title)}</a></li>`).join('')}</ul></details>` : ''}</div>`;
     }).join('') + (unlocked() ? '' : `<p class="small">${L.freeNote}${pay ? ` <a href="#" id="ul">${L.wallAll}</a>` : ''}</p>`);
-    $('#ul', app) && ($('#ul', app).onclick = e => { e.preventDefault(); wall(cfg.parts[0], 'all'); });
+    ['#ul', '#ul2'].forEach(id => { $(id, app) && ($(id, app).onclick = e => { e.preventDefault(); wall(cfg.parts[0], 'all'); }); });
     app.querySelectorAll('[data-start]').forEach(b => b.onclick = () => start(b.dataset.start));
     app.querySelectorAll('[data-topic]').forEach(a => a.onclick = e => { e.preventDefault(); start(a.dataset.part, a.dataset.topic); });
   }
