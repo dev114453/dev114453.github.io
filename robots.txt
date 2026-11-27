@@ -1,3 +1,2 @@
 User-agent: *
 Allow: /
-Sitemap: https://dev114453.github.io/sitemap.xml
