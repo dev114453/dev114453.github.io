@@ -128,6 +128,7 @@
     }
     part = want; mode = topic ? 'topic' : 'exam'; T('quiz_start', { exam: cfg.id, part: want.id, mode: mode });
     qs = topic ? shuffle(pool.questions.filter(q => q.s === topic)) : draw(part);
+    if (!qs.length) { app.innerHTML = `<p>${L.err}</p>`; return; }
     i = 0; answers = new Array(qs.length).fill(-1); render(); window.scrollTo({ top: app.offsetTop - 12 });
   }
   function render() {
@@ -179,5 +180,5 @@
     app.querySelectorAll('[data-start]').forEach(b => b.onclick = () => start(b.dataset.start));
     app.querySelectorAll('[data-topic]').forEach(a => a.onclick = e => { e.preventDefault(); start(a.dataset.part, a.dataset.topic); });
   }
-  fetch(cfg.data).then(r => r.json()).then(d => { pool = d; menu(); }).catch(() => { app.innerHTML = `<p>${L.err}</p>`; });
+  fetch(cfg.data).then(r => r.json()).then(d => { pool = d; menu(); }).catch(e => { try { console.error('quiz load failed', e); } catch (_) {} app.innerHTML = `<p>${L.err}</p>`; });
 })();
