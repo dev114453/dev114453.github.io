@@ -2,8 +2,9 @@
 (function () {
   const cfg = window.QUIZ; const $ = (s, r = document) => r.querySelector(s);
   const app = $('#app'); if (!app || !cfg) return;
-  const L = {
-    en: { qof: (a, b) => `Question ${a} of ${b}`, score: (r, w) => `${r} correct · ${w} wrong`, why: 'Why:', back: 'Back', next: 'Next', finish: 'Finish',
+  const LALL = {
+    en: { resFail: 'Practise until you pass', resPass: 'Make it three passes in a row', inc1: 'Unlimited practice tests, not just one a day', inc2: 'Every topic, so you can drill your weak spots', inc3: 'The explanation for every question you miss', inc4: p => `One-time ${p}. No subscription, no account.`, moreExp: n => `${n} more explanations are in the full version.`,
+      qof: (a, b) => `Question ${a} of ${b}`, score: (r, w) => `${r} correct · ${w} wrong`, why: 'Why:', back: 'Back', next: 'Next', finish: 'Finish',
       passmark: (p, n) => `Pass mark: ${p} of ${n} (${Math.round(p / n * 100)}%).`, pass: 'Pass', fail: 'Not yet', of: 'of',
       passed: 'You would have passed this practice test. Aim for 90% or more three times in a row before the real one.',
       failed: p => `You need ${p} correct to pass. Review the questions below and try again.`, topicDone: 'Topic practice finished.',
@@ -15,7 +16,8 @@
       keyPh: 'Email you paid with (or licence key)', verify: 'Unlock', bad: 'We could not find a purchase for that. Check the spelling, or paste the licence key from your receipt email.',
       waiting: 'Waiting for your payment. This page unlocks by itself when it is done.', paid: 'Payment received. The full version is unlocked on this device. Thank you!', neterr: 'Could not check the key. Check your connection and try again.',
       done: 'Unlocked. Thank you!', tomorrow: 'Your free test comes back tomorrow.', freeNote: 'Free: one full test per day and the first topic of each test.', fullT: 'Get the full version' },
-    de: { qof: (a, b) => `Frage ${a} von ${b}`, score: (r, w) => `${r} richtig · ${w} falsch`, why: 'Erklärung:', back: 'Zurück', next: 'Weiter', finish: 'Auswerten',
+    de: { resFail: 'Üben, bis Sie bestehen', resPass: 'Bleiben Sie sicher über der Bestehensgrenze', inc1: 'Unbegrenzt viele Tests, nicht nur einer pro Tag', inc2: 'Alle Themen, damit Sie gezielt Schwächen üben', inc3: 'Die Erklärung zu jeder falsch beantworteten Frage', inc4: p => `Einmalig ${p}. Kein Abo, kein Konto.`, moreExp: n => `${n} weitere Erklärungen gibt es in der Vollversion.`,
+      qof: (a, b) => `Frage ${a} von ${b}`, score: (r, w) => `${r} richtig · ${w} falsch`, why: 'Erklärung:', back: 'Zurück', next: 'Weiter', finish: 'Auswerten',
       passmark: (p, n) => `Bestanden ab ${p} von ${n} richtigen Antworten.`, pass: 'Bestanden', fail: 'Noch nicht bestanden', of: 'von',
       passed: 'Mit diesem Ergebnis hätten Sie den Test bestanden. Üben Sie weiter, bis Sie sicher über 90 % liegen.',
       failed: p => `Sie brauchen ${p} richtige Antworten. Sehen Sie sich die Fragen unten an und versuchen Sie es noch einmal.`, topicDone: 'Thema abgeschlossen.',
@@ -27,7 +29,8 @@
       keyPh: 'E-Mail-Adresse vom Kauf (oder Lizenzschlüssel)', verify: 'Freischalten', bad: 'Dazu wurde kein Kauf gefunden. Prüfen Sie die Schreibweise oder fügen Sie den Lizenzschlüssel aus der Kaufbestätigung ein.',
       waiting: 'Wir warten auf Ihre Zahlung. Diese Seite wird danach automatisch freigeschaltet.', paid: 'Zahlung erhalten. Die Vollversion ist auf diesem Gerät freigeschaltet. Vielen Dank!', neterr: 'Der Schlüssel konnte nicht geprüft werden. Bitte prüfen Sie Ihre Verbindung.',
       done: 'Freigeschaltet. Vielen Dank!', tomorrow: 'Morgen ist wieder ein Test kostenlos.', freeNote: 'Kostenlos: ein kompletter Test pro Tag und das erste Thema.', fullT: 'Vollversion freischalten' },
-    tr: { qof: (a, b) => `Soru ${a} / ${b}`, score: (r, w) => `${r} doğru · ${w} yanlış`, why: 'Açıklama:', back: 'Geri', next: 'İleri', finish: 'Bitir',
+    tr: { resFail: 'Geçene kadar çalışın', resPass: 'Başarınızı koruyun', inc1: 'Sınırsız deneme sınavı, günde bir değil', inc2: 'Tüm konular: zayıf yerlerinizi çalışın', inc3: 'Yanlış yaptığınız her sorunun açıklaması', inc4: p => `Tek seferlik ${p}. Abonelik yok, hesap yok.`, moreExp: n => `${n} açıklama daha tam sürümde.`,
+      qof: (a, b) => `Soru ${a} / ${b}`, score: (r, w) => `${r} doğru · ${w} yanlış`, why: 'Açıklama:', back: 'Geri', next: 'İleri', finish: 'Bitir',
       passmark: (p, n) => `Geçmek için ${n} sorudan ${p} doğru gerekir.`, pass: 'Geçtiniz', fail: 'Henüz olmadı', of: '/',
       passed: 'Bu sonuçla testi geçerdiniz. %90 ve üzerini rahatça alana kadar çalışmaya devam edin.',
       failed: p => `Geçmek için ${p} doğru cevap gerekir. Aşağıdaki sorulara bakın ve tekrar deneyin.`, topicDone: 'Konu tamamlandı.',
@@ -39,7 +42,8 @@
       keyPh: 'Ödemede kullandığınız e-posta (veya lisans anahtarı)', verify: 'Kilidi aç', bad: 'Bu bilgiyle bir satın alma bulunamadı. Yazımı kontrol edin veya makbuz e-postasındaki lisans anahtarını yapıştırın.',
       waiting: 'Ödemeniz bekleniyor. Tamamlandığında bu sayfa kendiliğinden açılır.', paid: 'Ödeme alındı. Tam sürüm bu cihazda açıldı. Teşekkürler!', neterr: 'Kontrol edilemedi. Bağlantınızı kontrol edip tekrar deneyin.',
       done: 'Kilit açıldı. Teşekkürler!', tomorrow: 'Ücretsiz testiniz yarın yenilenir.', freeNote: 'Ücretsiz: günde bir tam test ve her testin ilk konusu.', fullT: 'Tam sürümü alın' },
-    ar: { qof: (a, b) => `السؤال ${a} من ${b}`, score: (r, w) => `${r} صحيحة · ${w} خاطئة`, why: 'الشرح:', back: 'السابق', next: 'التالي', finish: 'إنهاء',
+    ar: { resFail: 'تدرّب حتى تنجح', resPass: 'حافظ على مستوى نجاحك', inc1: 'اختبارات تدريبية غير محدودة، وليس اختبارًا واحدًا يوميًا', inc2: 'كل المواضيع لتتدرّب على نقاط ضعفك', inc3: 'شرح لكل سؤال تخطئ فيه', inc4: p => `مرة واحدة ${p}. بلا اشتراك وبلا حساب.`, moreExp: n => `${n} شروح إضافية في النسخة الكاملة.`,
+      qof: (a, b) => `السؤال ${a} من ${b}`, score: (r, w) => `${r} صحيحة · ${w} خاطئة`, why: 'الشرح:', back: 'السابق', next: 'التالي', finish: 'إنهاء',
       passmark: (p, n) => `للنجاح تحتاج إلى ${p} إجابة صحيحة من ${n}.`, pass: 'ناجح', fail: 'لم تنجح بعد', of: 'من',
       passed: 'بهذه النتيجة كنت ستنجح في الاختبار. واصل التدرّب حتى تتجاوز 90٪ بثبات.',
       failed: p => `تحتاج إلى ${p} إجابة صحيحة للنجاح. راجع الأسئلة أدناه وحاول مرة أخرى.`, topicDone: 'انتهى تدريب الموضوع.',
@@ -51,7 +55,8 @@
       keyPh: 'البريد الإلكتروني الذي دفعت به (أو مفتاح الترخيص)', verify: 'فتح', bad: 'لم نعثر على عملية شراء بهذه البيانات. تحقق من الكتابة أو الصق مفتاح الترخيص من رسالة الإيصال.',
       waiting: 'بانتظار إتمام الدفع. ستُفتح هذه الصفحة تلقائيًا عند اكتماله.', paid: 'تم استلام الدفع. النسخة الكاملة مفتوحة على هذا الجهاز. شكرًا لك!', neterr: 'تعذّر التحقق. تأكد من اتصالك وحاول مرة أخرى.',
       done: 'تم الفتح. شكرًا لك!', tomorrow: 'اختبارك المجاني يتجدد غدًا.', freeNote: 'مجانًا: اختبار كامل واحد يوميًا والموضوع الأول من كل اختبار.', fullT: 'احصل على النسخة الكاملة' }
-  }[cfg.lang || 'en'];
+  };
+  const L = Object.assign({}, LALL.en, LALL[cfg.lang || 'en']);
   let pool = null, qs = [], i = 0, answers = [], mode = 'exam', part = null, showTr = !!cfg.tr;
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -158,12 +163,14 @@
     if (mode === 'exam') store.set(key, best);
     T('quiz_complete', { exam: cfg.id, part: part.id, mode: mode, score: pct, pass: pass });
     const wrong = qs.map((q, k) => ({ q, a: answers[k] })).filter(x => x.a !== x.q.c);
+    const locked = !!pay && !unlocked(), hidden = locked ? Math.max(0, wrong.filter(x => x.q.x).length - 3) : 0;
+    let shown = 0; const expOk = x => !locked || (x.q.x && ++shown <= 3);
     app.innerHTML = `<div class="result ${pass ? 'pass' : 'fail'}"><h3>${pass ? L.pass : L.fail}: ${right} ${L.of} ${n} (${pct}%)</h3>
       <p>${mode === 'exam' ? (pass ? L.passed : L.failed(need)) : L.topicDone}${best && mode === 'exam' ? L.best(best) : ''}</p></div>
-      ${pay && !unlocked() ? `<div class="card"><p>${L.wallP(pay.price)}</p><p style="margin:0">${buyLink()}</p></div>` : ''}
+      ${locked ? `<div class="card buy"><h3>${pass ? L.resPass : L.resFail}</h3><ul><li>${L.inc1}</li><li>${L.inc2}</li><li>${L.inc3}</li></ul><p>${L.inc4(pay.price)}</p><p style="margin:0">${buyLink()}</p></div>` : ''}
       <div class="cta">${cfg.cta}</div>
       <div class="nav"><button id="again">${L.again}</button>${cfg.parts.length > 1 ? `<button class="sec" id="menu">${L.menu}</button>` : ''}</div>
-      ${wrong.length ? `<h3>${L.review} (${wrong.length})</h3>` + wrong.map(x => `<div class="rev"><p>${esc(x.q.q)}</p><p class="okt">${L.correct} ${AB[x.q.c]}. ${esc(x.q.a[x.q.c])}</p>${x.q.x ? `<p class="exp">${esc(x.q.x)}</p>` : ''}${x.a >= 0 ? `<p class="badt">${L.yours} ${AB[x.a]}. ${esc(x.q.a[x.a])}</p>` : `<p class="badt">${L.none}</p>`}</div>`).join('') : ''}`;
+      ${wrong.length ? `<h3>${L.review} (${wrong.length})</h3>` + wrong.map(x => `<div class="rev"><p>${esc(x.q.q)}</p><p class="okt">${L.correct} ${AB[x.q.c]}. ${esc(x.q.a[x.q.c])}</p>${x.q.x && expOk(x) ? `<p class="exp">${esc(x.q.x)}</p>` : ''}${x.a >= 0 ? `<p class="badt">${L.yours} ${AB[x.a]}. ${esc(x.q.a[x.a])}</p>` : `<p class="badt">${L.none}</p>`}</div>`).join('') + (hidden ? `<div class="card buy"><p>${L.moreExp(hidden)}</p><p style="margin:0">${buyLink()}</p></div>` : '') : ''}`;
     $('#again', app).onclick = () => start(part.id);
     $('#menu', app) && ($('#menu', app).onclick = menu);
     window.scrollTo({ top: app.offsetTop - 12 });
