@@ -69,7 +69,20 @@
   if (ADS) { try { if (/[?&](gclid|gbraid|wbraid)=/.test(location.search)) localStorage.setItem('from-ad', '1'); adOn = localStorage.getItem('from-ad') === '1'; } catch (e) {} }
   if (adOn) { window.dataLayer = window.dataLayer || []; window.gtag = window.gtag || function () { window.dataLayer.push(arguments); }; window.gtag('js', new Date()); window.gtag('config', ADS.id); const g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtag/js?id=' + ADS.id; document.head.appendChild(g); }
   const T = (n, d) => { try { window.s21 && window.s21(n, d || {}); } catch (e) {} };
-  const sold = k => { T('purchase', { sku: pay && pay.sku }); if (!adOn) return; try { window.gtag('event', 'conversion', { send_to: ADS.buy, value: parseFloat(String(pay.price).replace(/[^0-9.]/g, '')) || 0, currency: 'USD', transaction_id: k || '' }); } catch (e) {} };
+  async function sold(key) {
+    T('purchase', { sku: pay.sku });
+    if (!adOn) return;
+    try {
+      // Keep a stable deduplication ID without forwarding a reusable license.
+      const bytes = new TextEncoder().encode(pay.sku + '/' + (key || token()));
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      const id = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
+      window.gtag('event', 'conversion', {
+        send_to: ADS.buy, value: parseFloat(String(pay.price).replace(/[^0-9.]/g, '')) || 0,
+        currency: 'USD', transaction_id: id
+      });
+    } catch (e) { /* Optional conversion tracking must not affect the unlock. */ }
+  }
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   const unlocked = () => !!pay && store.get('unlock-' + pay.sku) === '1';
   const usedKey = p => 'used-' + cfg.id + '-' + p.id;
@@ -81,14 +94,21 @@
     if (!pay || !pay.api || unlocked() || poll) return;
     const until = +(store.get('pending-' + pay.sku) || 0); if (Date.now() > until) return;
     if (note) { const w = document.createElement('p'); w.className = 'small wait'; w.textContent = L.waiting; const c = app.querySelector('.buy, .wall'); c && !c.querySelector('.wait') && c.appendChild(w); }
+    let checking = false;
     poll = setInterval(() => {
       if (Date.now() > until) { clearInterval(poll); poll = null; return; }
-      if (document.hidden) return;
+      if (document.hidden || checking) return;
+      if (unlocked()) { clearInterval(poll); poll = null; return; }
+      checking = true;
       fetch(pay.api + '/status?t=' + token() + '&sku=' + pay.sku).then(r => r.json()).then(d => {
-        if (!d.unlocked) return; clearInterval(poll); poll = null; grant(d.key); sold(d.key);
+        if (!d.unlocked || unlocked()) return;
+        clearInterval(poll);
+        poll = null;
+        grant(d.key);
+        sold(d.key);
         const inTest = !!app.querySelector('.opts'); if (!inTest) menu();
         const ok = document.createElement('div'); ok.className = 'result pass'; ok.innerHTML = `<p style="margin:0"><b>${L.paid}</b></p>`; app.prepend(ok);
-      }).catch(() => {});
+      }).catch(() => {}).finally(() => { checking = false; });
     }, 4000);
   }
   app.addEventListener('click', e => { if (e.target.closest && e.target.closest('a.buygo')) { store.set('pending-' + pay.sku, String(Date.now() + 2 * 3600 * 1000)); setTimeout(() => watch(true), 300); } });
