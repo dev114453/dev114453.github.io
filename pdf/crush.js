@@ -397,11 +397,21 @@
     const size = orig.length, notes = [];
     if (minSize && target && minSize >= target) throw new Error(T.minErr);
     // Nothing to do / only grow
-    if (target && size <= target && (!minSize || size >= minSize)) {
-      return showResult(orig, size, [minSize ? T.alreadyRange(fmtLimit(minSize), fmtLimit(target)) : T.already(fmtLimit(target))], f.name, 'same');
+    if ((target || minSize) && (!target || size <= target) && size >= minSize) {
+      const PDFLib = await needPdfLib();
+      try {
+        // Encrypted originals can still be downloaded unchanged.
+        const pdf = await PDFLib.PDFDocument.load(orig, { ignoreEncryption: true, updateMetadata: false });
+        if (!pdf.isEncrypted && !pdf.getPageCount()) throw new Error(T.badPdf);
+      } catch (e) {
+        throw new Error(T.badPdf);
+      }
+      check();
+      const note = !target ? T.alreadyMin(fmtLimit(minSize))
+        : minSize ? T.alreadyRange(fmtLimit(minSize), fmtLimit(target)) : T.already(fmtLimit(target));
+      return showResult(orig, size, [note], f.name, 'same');
     }
     if (!target && minSize) {
-      if (size >= minSize) return showResult(orig, size, [T.alreadyMin(fmtLimit(minSize))], f.name, 'same');
       prog(T.loading, 0.3);
       const out = await padTo(orig, minSize, prog);
       return showResult(out, size, [T.padded], baseName(f) + '-' + fmtLimit(minSize).replace(' ', '') + '.pdf', 'grow');
