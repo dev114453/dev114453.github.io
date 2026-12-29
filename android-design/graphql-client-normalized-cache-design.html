@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design a GraphQL Client with Normalized Cache on Android — Oak Glen Press</title>
+<meta name="description" content="Android SDK design guide for an Apollo-style GraphQL client: entity normalization, __typename+id keys, cache-first vs network-only policies, and optimistic updates.">
+<link rel="canonical" href="https://dev114453.github.io/android-design/graphql-client-normalized-cache-design.html">
+<meta property="og:title" content="Design a GraphQL Client with Normalized Cache on Android">
+<meta property="og:description" content="Android SDK design guide for an Apollo-style GraphQL client: entity normalization, __typename+id keys, cache-first vs network-only policies, and optimistic updates.">
+<meta property="og:type" content="article"><meta property="og:url" content="https://dev114453.github.io/android-design/graphql-client-normalized-cache-design.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Design a GraphQL Client with Normalized Cache on Android", "description": "Android SDK design guide for an Apollo-style GraphQL client: entity normalization, __typename+id keys, cache-first vs network-only policies, and optimistic updates.", "author": {"@type": "Organization", "name": "Oak Glen Press"}, "publisher": {"@type": "Organization", "name": "Oak Glen Press"}, "url": "https://dev114453.github.io/android-design/graphql-client-normalized-cache-design.html"}</script>
+<style>
+:root{--pine:#0f5c3f;--pine-deep:#0a422d;--pine-soft:#e8f4ee;--mint:#3ddc84;--paper:#f6f7f5;--card:#fff;--ink:#111827;--slate:#4b5563;--line:#dde3df}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.68 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--paper)}
+header{background:var(--pine);color:#fff;padding:18px 20px;border-bottom:3px solid var(--mint)}
+header .wrap{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+header a{color:#fff;text-decoration:none;font-weight:700}
+header nav a{font-weight:500;font-size:14px;margin-left:16px;opacity:.92}
+header nav a:hover{opacity:1;text-decoration:underline}
+main{max-width:860px;margin:0 auto;padding:28px 20px 56px}
+.eyebrow{display:inline-block;background:var(--pine-soft);color:var(--pine);font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin-bottom:12px}
+h1{font-size:34px;line-height:1.18;margin:0 0 12px;letter-spacing:-.4px}
+h2{font-size:23px;line-height:1.3;margin:34px 0 10px;color:var(--pine-deep)}
+h3{font-size:18px;margin:22px 0 8px}
+p{margin:0 0 14px}
+.lead{font-size:18px;color:var(--slate);margin-bottom:22px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 26px}
+.btn{display:inline-block;padding:12px 20px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none}
+.btn-primary{background:var(--pine);color:#fff}
+.btn-secondary{background:var(--card);color:var(--pine);border:1.5px solid var(--pine)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:18px 0}
+.grid a.card{text-decoration:none;color:inherit;margin:0;transition:border-color .15s,transform .15s}
+.grid a.card:hover{border-color:var(--pine);transform:translateY(-2px)}
+.grid .card b{display:block;font-size:17px;color:var(--pine-deep);margin-bottom:6px}
+.grid .card span{font-size:14px;color:var(--slate)}
+.callout{background:var(--pine-soft);border-left:4px solid var(--pine);border-radius:10px;padding:14px 18px;margin:20px 0}
+.trap{background:#fef2f2;border-left:4px solid #b3261e;border-radius:10px;padding:14px 18px;margin:20px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0;font-size:14.5px}
+th{text-align:left;background:var(--pine-soft);color:var(--pine-deep);padding:10px 12px;font-weight:700}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+ul,ol{margin:0 0 16px;padding-left:22px} li{margin-bottom:7px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:12px;overflow-x:auto;font-size:13.5px;line-height:1.5}
+.promo{background:var(--pine);color:#fff;border-radius:18px;padding:24px;margin:34px 0}
+.promo h2,.promo p{color:#fff}
+.promo p{opacity:.92}
+.promo .btn-primary{background:#fff;color:var(--pine)}
+.promo .btn-secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+summary{font-weight:700;cursor:pointer;color:var(--pine-deep)}
+footer{max-width:860px;margin:0 auto;padding:20px 20px 44px;border-top:1px solid var(--line);color:var(--slate);font-size:13.5px}
+footer a{color:var(--pine)}
+</style></head><body>
+<header><div class="wrap">
+  <a href="/android-design/">Android System Design Prep</a>
+  <nav><a href="/android-design/">All Guides</a><a href="/android-design/android-system-design-cheat-sheet.html">Cheat Sheet</a><a href="/android-design/android-system-design-interview-questions.html">Top 25 Qs</a><a href="https://play.google.com/store/apps/details?id=com.developer1021.screenprep" target="_blank" rel="noopener">Get App</a><a href="https://www.amazon.com/dp/B0HVZTN2B8" target="_blank" rel="noopener">Book</a></nav>
+</div></header>
+<main><span class="eyebrow">Library / SDK Design · Android</span>
+<h1>Design a GraphQL Client with Normalized Cache</h1>
+<p class="lead">Unlike REST URL caching, GraphQL queries overlap on the same underlying entities. A normalized cache keeps every screen consistent after a single mutation.</p>
+<h2>1. How Normalization Works</h2>
+<p>Flatten nested JSON responses into a key-value graph keyed by <strong><code>__typename:id</code></strong> (e.g., <code>Post:42</code>). Queries store only ordered lists of references to those keys.</p>
+<ul>
+  <li><strong>Instant consistency:</strong> updating <code>Post:42.likeCount</code> updates the feed, detail screen, and profile list simultaneously.</li>
+  <li><strong>Fetch policies:</strong> <code>CacheFirst</code> (fast UI), <code>CacheAndNetwork</code> (instant stale + fresh update), <code>NetworkOnly</code> (sensitive/checkout flows), <code>CacheOnly</code> (offline mode).</li>
+  <li><strong>Optimistic mutations:</strong> apply a temporary overlay record keyed by mutation ID; commit on <code>200</code> or roll back cleanly on failure.</li>
+  <li><strong>Cache eviction:</strong> LRU / TTL with periodic orphan garbage collection so SQLite doesn't grow forever.</li>
+</ul>
+<div class="promo">
+  <span class="eyebrow" style="background:rgba(255,255,255,.16);color:#fff">Built by a FAANG Android Engineer</span>
+  <h2>Get all 41 chapters, 18 worked designs &amp; 320 flashcards</h2>
+  <p>Practice offline on Android with structured rubrics, expandable interview probes, swipeable flashcards, and 45/60-minute timed mocks. Zero coding drills.</p>
+  <div class="cta-row" style="margin-bottom:0">
+    <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.developer1021.screenprep" target="_blank" rel="noopener">Get Free on Google Play</a>
+    <a class="btn btn-secondary" href="https://www.amazon.com/dp/B0HVZTN2B8" target="_blank" rel="noopener">Book (Amazon US)</a>
+    <a class="btn btn-secondary" href="https://www.amazon.in/s?k=Android+System+Design+Oak+Glen+Press" target="_blank" rel="noopener">Amazon India</a>
+  </div>
+</div></main>
+<footer>Published by <strong>Oak Glen Press</strong> · Independent Android engineering study resources.<br>
+<a href="/android-design/">All Guides</a> · <a href="/privacy/designprep.html">Privacy Policy</a> · <a href="https://play.google.com/store/apps/details?id=com.developer1021.screenprep">Google Play</a> · <a href="https://www.amazon.com/dp/B0HVZTN2B8">Book on Amazon</a></footer>
+</body></html>
