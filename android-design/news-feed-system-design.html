@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Android News Feed System Design Interview Guide — Oak Glen Press</title>
+<meta name="description" content="Step-by-step mobile system design for an Android News Feed: Compose UI, Paging 3 + Room RemoteMediator, image prefetching, offline-first cache, and 120 Hz scroll budgets.">
+<link rel="canonical" href="https://dev114453.github.io/android-design/news-feed-system-design.html">
+<meta property="og:title" content="Android News Feed System Design Interview Guide">
+<meta property="og:description" content="Step-by-step mobile system design for an Android News Feed: Compose UI, Paging 3 + Room RemoteMediator, image prefetching, offline-first cache, and 120 Hz scroll budgets.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://dev114453.github.io/android-design/news-feed-system-design.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Android News Feed System Design Interview Guide", "description": "Step-by-step mobile system design for an Android News Feed: Compose UI, Paging 3 + Room RemoteMediator, image prefetching, offline-first cache, and 120 Hz scroll budgets.", "author": {"@type": "Organization", "name": "Oak Glen Press"}, "publisher": {"@type": "Organization", "name": "Oak Glen Press"}, "url": "https://dev114453.github.io/android-design/news-feed-system-design.html"}</script>
+<style>
+:root{--pine:#0f5c3f;--pine-deep:#0a422d;--pine-soft:#e8f4ee;--mint:#3ddc84;--paper:#f6f7f5;--card:#fff;--ink:#111827;--slate:#4b5563;--line:#dde3df}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.68 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--paper)}
+header{background:var(--pine);color:#fff;padding:18px 20px;border-bottom:3px solid var(--mint)}
+header .wrap{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+header a{color:#fff;text-decoration:none;font-weight:700;letter-spacing:.2px}
+header nav a{font-weight:500;font-size:14px;margin-left:16px;opacity:.92}
+header nav a:hover{opacity:1;text-decoration:underline}
+main{max-width:860px;margin:0 auto;padding:28px 20px 56px}
+.eyebrow{display:inline-block;background:var(--pine-soft);color:var(--pine);font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin-bottom:12px}
+h1{font-size:34px;line-height:1.18;margin:0 0 12px;letter-spacing:-.4px}
+h2{font-size:23px;line-height:1.3;margin:34px 0 10px;color:var(--pine-deep)}
+h3{font-size:18px;margin:22px 0 8px}
+p{margin:0 0 14px;color:var(--ink)}
+.lead{font-size:18px;color:var(--slate);margin-bottom:22px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 26px}
+.btn{display:inline-block;padding:12px 20px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none}
+.btn-primary{background:var(--pine);color:#fff}
+.btn-primary:hover{background:var(--pine-deep)}
+.btn-secondary{background:var(--card);color:var(--pine);border:1.5px solid var(--pine)}
+.btn-secondary:hover{background:var(--pine-soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:18px 0}
+.grid a.card{text-decoration:none;color:inherit;margin:0;transition:border-color .15s,transform .15s}
+.grid a.card:hover{border-color:var(--pine);transform:translateY(-2px)}
+.grid .card b{display:block;font-size:17px;color:var(--pine-deep);margin-bottom:6px}
+.grid .card span{font-size:14px;color:var(--slate)}
+.callout{background:var(--pine-soft);border-left:4px solid var(--pine);border-radius:10px;padding:14px 18px;margin:20px 0}
+.trap{background:#fef2f2;border-left:4px solid #b3261e;border-radius:10px;padding:14px 18px;margin:20px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0;font-size:14.5px}
+th{text-align:left;background:var(--pine-soft);color:var(--pine-deep);padding:10px 12px;font-weight:700}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+ul,ol{margin:0 0 16px;padding-left:22px} li{margin-bottom:7px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:12px;overflow-x:auto;font-size:13.5px;line-height:1.5}
+.promo{background:var(--pine);color:#fff;border-radius:18px;padding:24px;margin:34px 0}
+.promo h2,.promo p{color:#fff}
+.promo p{opacity:.92}
+.promo .btn-primary{background:#fff;color:var(--pine)}
+.promo .btn-secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+footer{max-width:860px;margin:0 auto;padding:20px 20px 44px;border-top:1px solid var(--line);color:var(--slate);font-size:13.5px}
+footer a{color:var(--pine)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a href="/android-design/">Android System Design Prep</a>
+  <nav>
+    <a href="/android-design/">All Guides</a>
+    <a href="/android-design/android-system-design-cheat-sheet.html">Cheat Sheet</a>
+    <a href="https://play.google.com/store/apps/details?id=com.developer1021.screenprep" target="_blank" rel="noopener">Get App</a>
+    <a href="https://www.amazon.com/dp/B0HVZTN2B8" target="_blank" rel="noopener">Book</a>
+  </nav>
+</div></header>
+<main><span class="eyebrow">Worked Design · Android</span>
+<h1>Android News Feed System Design</h1>
+<p class="lead">A structured, mobile-first walkthrough built by a FAANG Android engineer. Focus on device constraints, offline-first caching, media memory, and smooth scrolling — not backend Kafka diagrams.</p>
+<h2>1. Clarify Scope (First 5 Minutes)</h2>
+<ul>
+  <li><strong>Feed types:</strong> home timeline (ranked), pull-to-refresh, infinite cursor pagination.</li>
+  <li><strong>Media:</strong> images + auto-playing muted short videos in feed cards.</li>
+  <li><strong>Offline requirement:</strong> last-seen feed must render instantly on cold start without network.</li>
+  <li><strong>Interactions:</strong> optimistic likes/bookmarks queued reliably across app kills.</li>
+</ul>
+<h2>2. Back-of-the-Envelope Numbers</h2>
+<table>
+  <tr><th>Metric</th><th>Estimate</th><th>Design Implication</th></tr>
+  <tr><td>Metadata per post</td><td>~2 KB JSON (~40 KB per 20-post page)</td><td>Cheap to cache &amp; paginate in Room</td></tr>
+  <tr><td>1080px image payload</td><td>~100 KB compressed</td><td>Media dominates bandwidth &amp; disk cache</td></tr>
+  <tr><td>Decoded ARGB_8888 bitmap</td><td>1080 × 1080 × 4 ≈ 4.7 MB</td><td>Downsample to view size; bound LRU memory cache</td></tr>
+  <tr><td>120 Hz frame budget</td><td>~8.3 ms / frame</td><td>Keep JSON parsing, diffing &amp; DB reads off Main</td></tr>
+</table>
+<h2>3. High-Level Android Architecture</h2>
+<pre>Compose LazyColumn (stable keys, immutable UI state)
+        │  StateFlow / PagingData
+ViewModel + FeedRepository (Single Source of Truth)
+        ├── Room DB (posts + remote_keys + outbox_actions)
+        ├── OkHttp / API (cursor pagination, ETag, gzip)
+        ├── Image Loader (memory LRU + disk cache + prefetch)
+        └── WorkManager (reliable retry queue for likes/comments)</pre>
+<h2>4. Deep Dives Interviewers Probe</h2>
+<h3>Paging &amp; Cache Consistency</h3>
+<p>Use <strong>Room as the Single Source of Truth</strong> with <code>RemoteMediator</code>. Store an explicit <code>sort_order</code> / <code>page_key</code> column so pull-to-refresh atomically replaces stale pages inside a Room transaction without visual flicker or losing scroll position.</p>
+<h3>Optimistic Writes &amp; Offline Outbox</h3>
+<p>When a user likes a post offline, update the Room row immediately (optimistic UI) and insert an idempotent mutation into an <code>outbox</code> table carrying a <code>client_request_id</code>. A unique <code>WorkManager</code> job drains the queue with exponential backoff when connectivity returns.</p>
+<h3>Smooth Scrolling &amp; Media Prefetch</h3>
+<p>Size image requests to exact target pixels, pause video decoding off-screen, prefetch the next 3–5 images ahead of the viewport, and use <code>contentType</code> + stable <code>key</code> in Compose <code>LazyColumn</code> to eliminate unnecessary recompositions.</p>
+<div class="trap"><strong>Common Trap:</strong> Spending 15 minutes drawing backend fan-out services and Redis clusters. Briefly name the server contract (cursor token, delta payload, idempotency key) and spend your deep-dive time on the Android device.</div>
+<h2>5. Rollout &amp; Metrics</h2>
+<ul>
+  <li><strong>Startup:</strong> TTID / TTFD from local cache (cold start p50 / p95).</li>
+  <li><strong>Smoothness:</strong> janky frames (&gt; 8.3 ms / 16.6 ms) via Play Vitals &amp; Macrobenchmark.</li>
+  <li><strong>Reliability:</strong> outbox action completion rate &amp; image cache hit ratio.</li>
+</ul>
+<div class="promo">
+  <span class="eyebrow" style="background:rgba(255,255,255,.16);color:#fff">Built by a FAANG Android Engineer</span>
+  <h2>Practice all 41 chapters &amp; 18 worked designs offline</h2>
+  <p>The free <strong>Android System Design Prep</strong> app includes interactive chapters, 198 architecture diagrams, 167 real interview questions, 320 swipeable flashcards, and 45/60-minute timed mocks. Zero coding drills.</p>
+  <div class="cta-row" style="margin-bottom:0">
+    <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.developer1021.screenprep" target="_blank" rel="noopener">Get Free on Google Play</a>
+    <a class="btn btn-secondary" href="https://www.amazon.com/dp/B0HVZTN2B8" target="_blank" rel="noopener">Buy Book (Amazon US)</a>
+    <a class="btn btn-secondary" href="https://www.amazon.in/s?k=Android+System+Design+Oak+Glen+Press" target="_blank" rel="noopener">Amazon India</a>
+  </div>
+</div>
+</main>
+<footer>
+  Published by <strong>Oak Glen Press</strong> · Independent Android engineering study resources (not affiliated with Google or any company named).<br>
+  <a href="/android-design/">All Guides</a> · <a href="/privacy/designprep.html">Privacy Policy</a> · <a href="https://play.google.com/store/apps/details?id=com.developer1021.screenprep">Google Play</a> · <a href="https://www.amazon.com/dp/B0HVZTN2B8">Book on Amazon</a>
+</footer>
+</body>
+</html>

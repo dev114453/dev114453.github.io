@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design an Image Loading Library on Android (Like Glide / Coil) — Oak Glen Press</title>
+<meta name="description" content="How to design an Android image loading SDK for interviews: multi-level caching, bitmap downsampling, request deduplication, lifecycle cancellation, and memory safety.">
+<link rel="canonical" href="https://dev114453.github.io/android-design/image-loader-library-design.html">
+<meta property="og:title" content="Design an Image Loading Library on Android (Like Glide / Coil)">
+<meta property="og:description" content="How to design an Android image loading SDK for interviews: multi-level caching, bitmap downsampling, request deduplication, lifecycle cancellation, and memory safety.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://dev114453.github.io/android-design/image-loader-library-design.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Design an Image Loading Library on Android (Like Glide / Coil)", "description": "How to design an Android image loading SDK for interviews: multi-level caching, bitmap downsampling, request deduplication, lifecycle cancellation, and memory safety.", "author": {"@type": "Organization", "name": "Oak Glen Press"}, "publisher": {"@type": "Organization", "name": "Oak Glen Press"}, "url": "https://dev114453.github.io/android-design/image-loader-library-design.html"}</script>
+<style>
+:root{--pine:#0f5c3f;--pine-deep:#0a422d;--pine-soft:#e8f4ee;--mint:#3ddc84;--paper:#f6f7f5;--card:#fff;--ink:#111827;--slate:#4b5563;--line:#dde3df}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.68 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--paper)}
+header{background:var(--pine);color:#fff;padding:18px 20px;border-bottom:3px solid var(--mint)}
+header .wrap{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+header a{color:#fff;text-decoration:none;font-weight:700;letter-spacing:.2px}
+header nav a{font-weight:500;font-size:14px;margin-left:16px;opacity:.92}
+header nav a:hover{opacity:1;text-decoration:underline}
+main{max-width:860px;margin:0 auto;padding:28px 20px 56px}
+.eyebrow{display:inline-block;background:var(--pine-soft);color:var(--pine);font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin-bottom:12px}
+h1{font-size:34px;line-height:1.18;margin:0 0 12px;letter-spacing:-.4px}
+h2{font-size:23px;line-height:1.3;margin:34px 0 10px;color:var(--pine-deep)}
+h3{font-size:18px;margin:22px 0 8px}
+p{margin:0 0 14px;color:var(--ink)}
+.lead{font-size:18px;color:var(--slate);margin-bottom:22px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 26px}
+.btn{display:inline-block;padding:12px 20px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none}
+.btn-primary{background:var(--pine);color:#fff}
+.btn-primary:hover{background:var(--pine-deep)}
+.btn-secondary{background:var(--card);color:var(--pine);border:1.5px solid var(--pine)}
+.btn-secondary:hover{background:var(--pine-soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:18px 0}
+.grid a.card{text-decoration:none;color:inherit;margin:0;transition:border-color .15s,transform .15s}
+.grid a.card:hover{border-color:var(--pine);transform:translateY(-2px)}
+.grid .card b{display:block;font-size:17px;color:var(--pine-deep);margin-bottom:6px}
+.grid .card span{font-size:14px;color:var(--slate)}
+.callout{background:var(--pine-soft);border-left:4px solid var(--pine);border-radius:10px;padding:14px 18px;margin:20px 0}
+.trap{background:#fef2f2;border-left:4px solid #b3261e;border-radius:10px;padding:14px 18px;margin:20px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0;font-size:14.5px}
+th{text-align:left;background:var(--pine-soft);color:var(--pine-deep);padding:10px 12px;font-weight:700}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+ul,ol{margin:0 0 16px;padding-left:22px} li{margin-bottom:7px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:12px;overflow-x:auto;font-size:13.5px;line-height:1.5}
+.promo{background:var(--pine);color:#fff;border-radius:18px;padding:24px;margin:34px 0}
+.promo h2,.promo p{color:#fff}
+.promo p{opacity:.92}
+.promo .btn-primary{background:#fff;color:var(--pine)}
+.promo .btn-secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+footer{max-width:860px;margin:0 auto;padding:20px 20px 44px;border-top:1px solid var(--line);color:var(--slate);font-size:13.5px}
+footer a{color:var(--pine)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a href="/android-design/">Android System Design Prep</a>
+  <nav>
+    <a href="/android-design/">All Guides</a>
+    <a href="/android-design/android-system-design-cheat-sheet.html">Cheat Sheet</a>
+    <a href="https://play.google.com/store/apps/details?id=com.developer1021.screenprep" target="_blank" rel="noopener">Get App</a>
+    <a href="https://www.amazon.com/dp/B0HVZTN2B8" target="_blank" rel="noopener">Book</a>
+  </nav>
+</div></header>
+<main><span class="eyebrow">Library / SDK Design · Android</span>
+<h1>Design an Image Loading Library on Android</h1>
+<p class="lead">Library design rounds test API ergonomics, concurrency, memory safety, and lifecycle hygiene. Here is the clean blueprint for a Glide/Coil-grade Android image loader.</p>
+<h2>1. Multi-Tier Lookup Pipeline</h2>
+<pre>Request(url, targetSize, lifecycle)
+   │
+   ├─► 1. Active Resources (in-use bitmaps) ── hit? return immediately
+   ├─► 2. Memory Cache (LruCache, ~15–25% heap) ── hit? return
+   ├─► 3. Disk Cache (bounded LRU, SHA-256 keys) ── hit? decode &amp; promote
+   └─► 4. Network (OkHttp + request coalescing) ── write disk, decode, display</pre>
+<h2>2. Critical Engineering Details</h2>
+<ul>
+  <li><strong>In-flight request coalescing:</strong> if 5 visible rows request the same avatar URL simultaneously, issue <strong>1 network call</strong> and fan out the decoded result to all listeners.</li>
+  <li><strong>Downsampling before decode:</strong> compute <code>inSampleSize</code> from target view dimensions (a 4000×3000 photo decoded raw is ~48 MB in RAM!).</li>
+  <li><strong>Strict cancellation:</strong> bind every request to a Coroutine scope / <code>Lifecycle</code> / RecyclerView view holder tag. Cancel network &amp; decode immediately on detach or scroll recycle to avoid wasted work and wrong-image flashes.</li>
+  <li><strong>Memory pressure handling:</strong> implement <code>ComponentCallbacks2.onTrimMemory()</code> to evict cache entries proactively under OS pressure.</li>
+  <li><strong>Public API ergonomics:</strong> immutable <code>ImageRequest</code> builder, sensible defaults, pluggable decoders/interceptors, and zero main-thread disk I/O.</li>
+</ul>
+<div class="callout"><strong>Key Number:</strong> A 1080×1080 <code>ARGB_8888</code> bitmap consumes <strong>~4.7 MB of RAM</strong> regardless of whether the JPEG on disk is 80 KB. On a device with a 256 MB heap, sizing decode targets accurately is the difference between silky scrolling and <code>OutOfMemoryError</code>.</div>
+<div class="promo">
+  <span class="eyebrow" style="background:rgba(255,255,255,.16);color:#fff">Built by a FAANG Android Engineer</span>
+  <h2>Practice all 41 chapters &amp; 18 worked designs offline</h2>
+  <p>The free <strong>Android System Design Prep</strong> app includes interactive chapters, 198 architecture diagrams, 167 real interview questions, 320 swipeable flashcards, and 45/60-minute timed mocks. Zero coding drills.</p>
+  <div class="cta-row" style="margin-bottom:0">
+    <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.developer1021.screenprep" target="_blank" rel="noopener">Get Free on Google Play</a>
+    <a class="btn btn-secondary" href="https://www.amazon.com/dp/B0HVZTN2B8" target="_blank" rel="noopener">Buy Book (Amazon US)</a>
+    <a class="btn btn-secondary" href="https://www.amazon.in/s?k=Android+System+Design+Oak+Glen+Press" target="_blank" rel="noopener">Amazon India</a>
+  </div>
+</div>
+</main>
+<footer>
+  Published by <strong>Oak Glen Press</strong> · Independent Android engineering study resources (not affiliated with Google or any company named).<br>
+  <a href="/android-design/">All Guides</a> · <a href="/privacy/designprep.html">Privacy Policy</a> · <a href="https://play.google.com/store/apps/details?id=com.developer1021.screenprep">Google Play</a> · <a href="https://www.amazon.com/dp/B0HVZTN2B8">Book on Amazon</a>
+</footer>
+</body>
+</html>
