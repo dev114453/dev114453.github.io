@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Make Part Numbers, MPNs & SKUs Searchable on Shopify (2026)</title>
+<meta name="description" content="Fix Shopify search for auto parts, industrial supply and wholesale stores so shoppers searching SKUs, barcodes, MPNs or dashed part numbers land on the exact variant.">
+<link rel="canonical" href="https://dev114453.github.io/shopify-guides/shopify-part-number-sku-search.html">
+<meta property="og:title" content="How to Make Part Numbers, MPNs & SKUs Searchable on Shopify (2026)"><meta property="og:description" content="Fix Shopify search for auto parts, industrial supply and wholesale stores so shoppers searching SKUs, barcodes, MPNs or dashed part numbers land on the exact variant."><meta property="og:type" content="article">
+<style>:root{--bg:#fbfaf7;--ink:#1d2420;--mute:#5b655f;--line:#e4e1d8;--brand:#2f5d46;--brand2:#e9f1ec;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{border-bottom:1px solid var(--line);background:#fff}header .w{display:flex;gap:18px;align-items:center;justify-content:space-between}
+.logo{font-weight:700;color:var(--brand);text-decoration:none;font-size:18px}nav a{color:var(--mute);text-decoration:none;margin-left:16px;font-size:15px}
+.w{max-width:760px;margin:0 auto;padding:16px 20px}main .w{padding-top:28px}
+h1{font-size:34px;line-height:1.2;margin:.2em 0 .3em}h2{font-size:25px;margin:1.8em 0 .5em}h3{font-size:20px;margin:1.4em 0 .4em}
+a{color:var(--brand)}.meta{color:var(--mute);font-size:14px}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:15px;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}th{background:var(--brand2)}
+.cta{background:var(--brand2);border:1px solid #cfe0d6;border-radius:12px;padding:18px 20px;margin:2em 0}.cta p{margin:0 0 10px}
+.btn{display:inline-block;background:var(--brand);color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600}
+code{background:#f0eee8;padding:1px 5px;border-radius:4px}
+footer{border-top:1px solid var(--line);margin-top:48px;color:var(--mute);font-size:14px}
+@media(max-width:600px){h1{font-size:28px}nav a{margin-left:10px}}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to Make Part Numbers, MPNs & SKUs Searchable on Shopify (2026)", "dateModified": "2026-12-30", "author": {"@type": "Organization", "name": "Oak Glen"}, "publisher": {"@type": "Organization", "name": "Oak Glen"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Shopify search index variant SKUs by default?", "acceptedAnswer": {"@type": "Answer", "text": "Partially\u2014Shopify can return the parent product for exact SKU matches, but often misses punctuation differences (dashes/spaces), typos, MPN metafields, and does not automatically select the matching variant."}}, {"@type": "Question", "name": "How can I make OEM or competitor part numbers searchable on Shopify?", "acceptedAnswer": {"@type": "Answer", "text": "Upload a two-column cross-reference CSV (competitor/OEM code -> your store SKU) using a SKU lookup app like Oak Glen SKU Search & Synonyms so shoppers land straight on your replacement variant."}}]}</script>
+</head>
+<body>
+<header><div class="w"><a class="logo" href="/shopify-guides/">Oak Glen Guides</a><nav><a href="/shopify-guides/">Guides</a><a href="https://oakglen-guides.notetotext.workers.dev/#tools">Free tools</a></nav></div></header>
+<main><div class="w">
+<p class="meta">Shopify guides · Updated 2026-12-30</p>
+<h1>How to Make Part Numbers, MPNs & SKUs Searchable on Shopify (2026)</h1>
+<p>If you run an auto parts, hardware, electrical, medical or B2B wholesale store on Shopify, your best buyers already know the exact SKU, barcode or OEM part number they need. Yet default Shopify storefront search often fails when customers type a code with or without dashes, search a manufacturer part number stored in a metafield, or need a specific variant pre-selected.</p>
+<h2>Why default Shopify search misses part numbers</h2>
+<table>
+<thead><tr><th>Shopper query</th><th>What happens by default</th><th>What buyers expect</th></tr></thead>
+<tbody>
+<tr><td><code>AB-1234-X</code> vs <code>AB1234X</code></td><td>Dashes/spaces break exact token matching on many themes</td><td>Ignore punctuation and match the exact SKU</td></tr>
+<tr><td>Variant SKU or barcode</td><td>Opens the parent product with the first variant selected</td><td>Jump directly to the exact variant URL (<code>?variant=...</code>)</td></tr>
+<tr><td>OEM / competitor cross-reference</td><td>Returns 0 results unless pasted into descriptions</td><td>Map competitor/OEM codes to your store SKU cleanly</td></tr>
+<tr><td>Metafield MPN</td><td>Not indexed by basic storefront search</td><td>Index custom part-number metafields automatically</td></tr>
+</tbody>
+</table>
+<h2>The free way first (small catalogs)</h2>
+<ol>
+<li>Put clean SKUs and barcodes on every variant in <strong>Products</strong>.</li>
+<li>Install Shopify's free <strong>Search &amp; Discovery</strong> app to add up to a small set of manual synonym groups.</li>
+<li>For top-selling replacement parts, include the dashed and undashed OEM code in a clean specs table in the product description.</li>
+</ol>
+<h2>When you need dedicated SKU &amp; part-number lookup</h2>
+<p>Once your catalog grows past a few hundred variants—or when customers search competitor cross-reference numbers, mistype a character in a 10-digit code, or buy from mobile in a warehouse—manual description edits break down fast. Dedicated SKU lookup ignores dashes and spaces, forgives single-character typos on longer codes, reads MPN metafields, and lands shoppers directly on the matching variant.</p>
+<div class="cta"><p><strong>Built for parts, B2B and SKU-heavy Shopify stores.</strong> <strong>Oak Glen SKU Search &amp; Synonyms</strong> matches SKUs, barcodes, MPN metafields and competitor cross-reference CSVs—ignoring dashes, spaces and typos, and opening the exact variant. Free plan available; paid plans start at $4.99/mo.</p><a class="btn" href="https://apps.shopify.com/oak-glen-sku-search-synonyms?utm_source=oakglen-guides&amp;utm_medium=article&amp;utm_campaign=shopify-part-number-sku-search">Try SKU Search &amp; Synonyms free</a></div>
+</div></main>
+<footer><div class="w">Oak Glen makes small, focused Shopify apps. Guides are free to read and share. <a href="/shopify-guides/">All guides</a></div></footer>
+</body>
+</html>
