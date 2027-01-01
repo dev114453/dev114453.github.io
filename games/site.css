@@ -1,0 +1,59 @@
+@font-face{font-family:Display;src:url(fraunces-600.woff2);font-weight:600;font-display:swap}
+@font-face{font-family:Body;src:url(karla-500.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Body;src:url(karla-700.woff2);font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 5vw 2rem;max-width:1240px;font:500 17px/1.46 Body,system-ui,sans-serif;color:#302721;background:#f7f1e7}
+nav,header,.row,footer,.boards,.links{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav,footer{padding:18px 0;border-bottom:1px solid #d6c9b9;font-size:15px}
+a{color:#903621;font-weight:700;text-underline-offset:4px}
+nav>a,nav [aria-current]{color:inherit;text-decoration:none}
+h1,h2{font:600 clamp(2.1rem,4vw,3.55rem)/1.05 Display,Georgia,serif;margin:0;letter-spacing:-.03em}
+h2{font-size:1.7rem}
+header{margin:35px 0 22px}
+p{margin:.75rem 0 1.2rem}
+small,figcaption{font-size:.79rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
+#practice{background:#fffdf7;border:1px solid #e1d5c3;border-radius:21px;padding:clamp(16px,3vw,36px);display:grid;grid-template-columns:1fr 1.23fr;gap:4%;align-items:center}
+.intro img{width:60px;border-radius:15px;margin-bottom:12px}
+.boards{background:#eee4d3;padding:16px;border-radius:14px;flex-wrap:nowrap}
+figure{flex:1;min-width:0;text-align:center;margin:0}
+.grid{margin:auto;display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),1fr);width:100%;max-width:186px;aspect-ratio:1;align-content:center;background:#e1d6c6;gap:2px;border:2px solid #d6c8b6;border-radius:5px;overflow:hidden}
+.grid i{display:grid;place-items:center;color:white;font:normal clamp(12px,2.1vw,23px) system-ui}
+.empty{background:#eee4d3}
+.paper{background-color:var(--c);background-image:linear-gradient(140deg,#fff2,transparent 55%,#0001);box-shadow:inset 0 0 0 1px #0001}
+.p0{--c:white}.p1{--c:#bc432a}.p2{--c:#34597d}.p3{--c:#9c6416}
+figcaption{margin-bottom:10px}
+#status{font-weight:700;margin:10px 0;flex:1}
+button,.cta{display:inline-flex;align-items:center;justify-content:center;padding:11px 15px;min-height:46px;border:0;border-radius:10px;background:#ede5d9;color:inherit;font:700 1rem Body,system-ui;cursor:pointer;text-decoration:none;text-align:center}
+button:hover:not(:disabled){background:#dfd0bd}
+button:disabled{opacity:.46;cursor:default}
+.cta,#next{background:#b33e26;color:white}
+.cta:hover,#next:hover{background:#8d2e1b}
+[hidden]{display:none!important}
+.row{margin:7px 0}
+#undo{background:none;text-decoration:underline}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.choices button{padding:8px 3px}
+#next{width:100%;margin-top:8px}
+.more{display:grid;grid-template-columns:repeat(2,1fr);gap:25px 34px;margin:36px 0}
+article{display:grid;grid-template-columns:84px 1fr;align-items:start;gap:18px;border-top:1px solid #d6c9b9;padding-top:22px}
+article img{width:100%;border-radius:22%}
+article p{margin:.4em 0 .75em}
+.links{justify-content:flex-start;gap:14px}
+footer{border-top:1px solid #d6c9b9;border-bottom:0}
+:focus-visible{outline:3px solid #155191;outline-offset:3px}
+@media(max-width:780px){#practice,.more{grid-template-columns:1fr;gap:16px}header{margin:22px 0 16px}.intro img{float:left;margin:0 12px 4px 0;width:48px}.intro p{margin:.6em 0}.intro .cta{display:none}.boards{padding:12px;gap:10px}.grid{max-width:146px}.grid i{font-size:18px}article{grid-template-columns:66px 1fr;gap:14px}.intro h2{min-height:48px;display:flex;align-items:center}.mobile{display:flex;width:100%}}
+@media(min-width:781px){.mobile{display:none}}
+@media(max-width:420px){.choices{grid-template-columns:1fr 1fr}figcaption{font-size:.7rem}body{font-size:16px}article{grid-template-columns:52px 1fr}.links{gap:9px}nav{font-size:14px}}
+@media(max-width:480px){
+  nav{padding-block:10px;gap:6px}
+  header{margin:14px 0}
+  h1{font-size:1.8rem;text-wrap:balance}
+  .intro h2{font-size:1.42rem;min-height:40px}
+  .intro img{width:40px}
+  .intro p{margin-bottom:0}
+  #practice{gap:10px;padding:13px}
+  .row{gap:5px}
+  #undo{padding-inline:5px}
+}
+.choices[hidden]{display:none}
+#share{width:100%;margin-top:8px}
